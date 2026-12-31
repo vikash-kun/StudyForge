@@ -1,15 +1,26 @@
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
-# Project root directory
+# Project root
 BASE_DIR = Path(__file__).resolve().parent
+
+# Load environment variables
+load_dotenv(BASE_DIR / ".env")
 
 # Application information
 APP_NAME = "StudyForge"
 APP_VERSION = "1.0.0"
 APP_DESCRIPTION = "AI-Powered Study and Performance Tracker"
 
-# Directory configuration
+# Environment settings
+ENVIRONMENT = os.getenv("STUDYFORGE_ENV", "production")
+
+DEBUG = os.getenv(
+    "STUDYFORGE_DEBUG", "False"
+).lower() == "true"
+
+# Directories
 DATABASE_DIR = BASE_DIR / "database"
 DATA_DIR = BASE_DIR / "data"
 MODULES_DIR = BASE_DIR / "modules"
@@ -18,17 +29,20 @@ TESTS_DIR = BASE_DIR / "tests"
 DOCS_DIR = BASE_DIR / "docs"
 
 # Database configuration
-DATABASE_NAME = "studyforge.db"
+DATABASE_NAME = os.getenv(
+    "STUDYFORGE_DATABASE", "studyforge.db"
+)
+
 DATABASE_PATH = DATABASE_DIR / DATABASE_NAME
 
-# Application settings
-DEBUG = os.getenv("STUDYFORGE_DEBUG", "False").lower() == "true"
+# Study configuration
+DEFAULT_STUDY_GOAL = int(
+    os.getenv("STUDYFORGE_STUDY_GOAL", "4")
+)
 
-# Default study settings
-DEFAULT_STUDY_GOAL = 4
 DEFAULT_SESSION_DURATION = 60
 
-# Create directories if they don't exist
+# Create required directories
 for directory in [
     DATABASE_DIR,
     DATA_DIR,
@@ -41,19 +55,16 @@ for directory in [
 
 
 def get_app_info():
-    """Return basic application information."""
     return {
         "name": APP_NAME,
         "version": APP_VERSION,
-        "description": APP_DESCRIPTION
+        "description": APP_DESCRIPTION,
+        "environment": ENVIRONMENT,
+        "debug": DEBUG
     }
 
 
 if __name__ == "__main__":
-    print("=" * 40)
-    print(f"Application: {APP_NAME}")
-    print(f"Version: {APP_VERSION}")
-    print(f"Description: {APP_DESCRIPTION}")
-    print(f"Database: {DATABASE_PATH}")
-    print(f"Debug Mode: {DEBUG}")
-    print("=" * 40)
+    print(get_app_info())
+    print(f"Database path: {DATABASE_PATH}")
+    print(f"Daily study goal: {DEFAULT_STUDY_GOAL} hours")
